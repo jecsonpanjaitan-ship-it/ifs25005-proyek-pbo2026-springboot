@@ -11,3 +11,4 @@ node/
 *.log
 .DS_Store
 _ulosloka_extract.txt
+src/main/frontend/
