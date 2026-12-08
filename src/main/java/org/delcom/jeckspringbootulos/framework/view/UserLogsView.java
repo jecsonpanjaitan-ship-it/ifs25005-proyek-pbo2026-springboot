@@ -33,7 +33,7 @@ public class UserLogsView extends VerticalLayout {
         filter.setLabel("Pengguna");
         filter.setPlaceholder("Semua pengguna");
         filter.setItems(auth.listUsers());
-        filter.setItemLabelGenerator(User::fullName);
+        filter.setItemLabelGenerator(u -> u == null ? "Semua pengguna" : u.fullName());
         filter.setEmptySelectionAllowed(true);
 
         Grid<UlosLog> grid = new Grid<>();
