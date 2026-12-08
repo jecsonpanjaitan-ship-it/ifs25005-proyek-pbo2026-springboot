@@ -175,12 +175,11 @@ public class DashboardView extends VerticalLayout {
 
     private Div card(SummaryPresenter.Card c) {
         Span label = new Span(c.label());
-        label.getStyle().set("font-size", "var(--lumo-font-size-s)").set("color", "var(--lumo-secondary-text-color)");
+        label.addClassName("stat-label");
         Span value = new Span(c.value());
-        value.getStyle().set("font-size", "var(--lumo-font-size-xl)").set("font-weight", "600");
+        value.addClassName("stat-value");
         Div box = new Div(label, new Div(value));
-        box.getStyle().set("padding", "var(--lumo-space-m)").set("min-width", "160px")
-                .set("border-radius", "var(--lumo-border-radius-l)").set("background", "var(--lumo-contrast-5pct)");
+        box.addClassName("stat-card");
         return box;
     }
 }
