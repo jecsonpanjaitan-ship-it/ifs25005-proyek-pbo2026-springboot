@@ -1,0 +1,176 @@
+/* ===== UlosLoka - tema merah ulos & emas ===== */
+html {
+  --ulos-merah: #8b1e3f;
+  --ulos-merah-tua: #5e1229;
+  --ulos-emas: #c9a227;
+  --ulos-krem: #faf6f0;
+  --ulos-teks: #2b2024;
+
+  --lumo-primary-color: #8b1e3f;
+  --lumo-primary-color-50pct: rgba(139, 30, 63, 0.5);
+  --lumo-primary-color-10pct: rgba(139, 30, 63, 0.1);
+  --lumo-primary-text-color: #8b1e3f;
+  --lumo-primary-contrast-color: #ffffff;
+  --lumo-body-text-color: #2b2024;
+  --lumo-header-text-color: #2b2024;
+  --lumo-border-radius-m: 10px;
+  --lumo-border-radius-l: 14px;
+}
+
+body {
+  background: var(--ulos-krem);
+  color: var(--ulos-teks);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Navbar ---------- */
+vaadin-app-layout::part(navbar) {
+  background: linear-gradient(90deg, var(--ulos-merah-tua), var(--ulos-merah));
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  border-bottom: 4px solid transparent;
+  border-image: repeating-linear-gradient(
+      90deg,
+      var(--ulos-emas) 0 14px,
+      #1c1517 14px 22px,
+      #f5efe6 22px 30px,
+      #1c1517 30px 38px) 1;
+}
+
+.topbar {
+  padding: 0 var(--lumo-space-m);
+  min-height: 56px;
+}
+
+.topbar .brand {
+  margin: 0 var(--lumo-space-l) 0 0 !important;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ulos-emas);
+}
+
+.topbar a {
+  color: #f5e9ea;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.topbar a:hover,
+.topbar a[highlight] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.topbar span { color: #f5e9ea; font-weight: 500; }
+
+.topbar vaadin-button {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+.topbar vaadin-button:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* ---------- Kartu ringkasan ---------- */
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: var(--lumo-space-m) var(--lumo-space-l);
+  min-width: 190px;
+  border-left: 5px solid var(--ulos-emas);
+  box-shadow: 0 2px 10px rgba(94, 18, 41, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(94, 18, 41, 0.18);
+}
+.stat-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7a6a70;
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--ulos-merah);
+}
+
+/* ---------- Judul ---------- */
+h2, h3 { color: var(--ulos-merah-tua); }
+
+/* ---------- Tombol ---------- */
+vaadin-button[theme~='primary'] {
+  background: linear-gradient(135deg, var(--ulos-merah), #b02a54);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(139, 30, 63, 0.35);
+  font-weight: 600;
+}
+vaadin-button[theme~='primary']:hover { filter: brightness(1.1); }
+
+/* ---------- Tabel ---------- */
+vaadin-grid {
+  background: #fff;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(94, 18, 41, 0.1);
+}
+vaadin-grid::part(header-cell) {
+  background: #f6e9ec;
+  color: var(--ulos-merah-tua);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+vaadin-grid::part(cell) { border-color: #f0e6e8; }
+vaadin-grid::part(odd-row-cell) { background: #fffafa; }
+
+/* ---------- Dialog & notifikasi ---------- */
+vaadin-dialog-overlay::part(overlay),
+vaadin-confirm-dialog-overlay::part(overlay) {
+  border-radius: 16px;
+  border-top: 5px solid var(--ulos-merah);
+}
+
+/* ---------- Halaman login & daftar ---------- */
+.login-page {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201, 162, 39, 0.25), transparent 40%),
+    linear-gradient(135deg, var(--ulos-merah-tua), var(--ulos-merah) 60%, #2a0b16);
+}
+.login-card {
+  background: #fff;
+  border-radius: 18px !important;
+  border-top: 6px solid var(--ulos-emas);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
+  padding: var(--lumo-space-xl);
+}
+.login-card h2 {
+  margin: 0;
+  text-align: center;
+  color: var(--ulos-merah);
+  letter-spacing: 0.05em;
+}
+.login-card p { text-align: center; color: #6d5e64; margin-top: 0; }
+.login-card a { color: var(--ulos-merah); font-weight: 600; }
+
+/* ---------- Logo ---------- */
+.topbar .logo {
+  width: 42px;
+  height: 42px;
+  margin-right: var(--lumo-space-s);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+.logo-login {
+  width: 96px;
+  height: 96px;
+  align-self: center;
+  filter: drop-shadow(0 4px 8px rgba(94, 18, 41, 0.35));
+}
