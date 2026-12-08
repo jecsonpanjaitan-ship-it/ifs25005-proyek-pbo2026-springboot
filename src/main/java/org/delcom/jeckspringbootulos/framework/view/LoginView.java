@@ -8,6 +8,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -23,6 +24,7 @@ public class LoginView extends VerticalLayout {
 
     public LoginView(AuthUseCase auth) {
         setSizeFull();
+        addClassName("login-page");
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
@@ -43,11 +45,14 @@ public class LoginView extends VerticalLayout {
             }
         });
 
-        VerticalLayout card = new VerticalLayout(new H2("UlosLoka"),
+        Image logo = new Image("/images/logo-gorga.svg", "Logo UlosLoka");
+        logo.addClassName("logo-login");
+
+        VerticalLayout card = new VerticalLayout(logo, new H2("UlosLoka"),
                 new Paragraph("Katalog koleksi ulos dan penasihat pemilihan ulos adat."),
                 username, password, submit, new RouterLink("Belum punya akun? Daftar", RegisterView.class));
         card.setWidth("360px");
-        card.getStyle().set("box-shadow", "var(--lumo-box-shadow-m)").set("border-radius", "12px");
+        card.addClassName("login-card");
         add(card);
     }
 }
