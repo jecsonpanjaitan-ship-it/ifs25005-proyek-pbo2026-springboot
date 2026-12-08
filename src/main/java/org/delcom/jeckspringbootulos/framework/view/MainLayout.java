@@ -6,6 +6,7 @@ import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -14,8 +15,11 @@ import com.vaadin.flow.router.RouterLink;
 public class MainLayout extends AppLayout {
 
     public MainLayout() {
+        Image logo = new Image("/images/logo-gorga.svg", "Logo UlosLoka");
+        logo.addClassName("logo");
+
         H3 title = new H3("UlosLoka");
-        title.getStyle().set("margin", "0 var(--lumo-space-m)");
+        title.addClassName("brand");
 
         HorizontalLayout nav = new HorizontalLayout(
                 new RouterLink("Koleksi", DashboardView.class),
@@ -31,7 +35,8 @@ public class MainLayout extends AppLayout {
         logout.setId("logout");
         logout.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
-        HorizontalLayout bar = new HorizontalLayout(title, nav, who, logout);
+        HorizontalLayout bar = new HorizontalLayout(logo, title, nav, who, logout);
+        bar.addClassName("topbar");
         bar.setWidthFull();
         bar.setAlignItems(FlexComponent.Alignment.CENTER);
         bar.expand(nav);
