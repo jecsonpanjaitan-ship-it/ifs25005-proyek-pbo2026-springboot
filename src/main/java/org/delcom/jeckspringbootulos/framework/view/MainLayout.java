@@ -5,7 +5,7 @@ import org.delcom.jeckspringbootulos.framework.auth.AuthSession;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -18,13 +18,15 @@ public class MainLayout extends AppLayout {
         Image logo = new Image("/images/logo-gorga.svg", "Logo UlosLoka");
         logo.addClassName("logo");
 
-        H3 title = new H3("UlosLoka");
+        Span title = new Span("UlosLoka");
         title.addClassName("brand");
 
         HorizontalLayout nav = new HorizontalLayout(
                 new RouterLink("Koleksi", DashboardView.class),
                 new RouterLink("Profil", ProfileView.class));
         nav.setAlignItems(FlexComponent.Alignment.CENTER);
+        nav.getElement().setAttribute("role", "navigation");
+        nav.getElement().setAttribute("aria-label", "Navigasi utama");
         if (AuthSession.isAdmin()) {
             nav.add(new RouterLink("Pengguna", UsersView.class),
                     new RouterLink("Log Pengguna", UserLogsView.class));
@@ -40,6 +42,8 @@ public class MainLayout extends AppLayout {
         bar.setWidthFull();
         bar.setAlignItems(FlexComponent.Alignment.CENTER);
         bar.expand(nav);
-        addToNavbar(bar);
+        Header header = new Header(bar);
+        header.getStyle().set("width", "100%");
+        addToNavbar(header);
     }
 }

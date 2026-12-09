@@ -9,7 +9,7 @@ import org.delcom.jeckspringbootulos.usecase.AuthUseCase;
 import org.delcom.jeckspringbootulos.usecase.UlosLogUseCase;
 import org.delcom.jeckspringbootulos.usecase.UlosUseCase;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.PageTitle;
@@ -47,7 +47,8 @@ public class UserLogsView extends VerticalLayout {
                 ? logUseCase.listAll()
                 : logUseCase.listForUser(e.getValue().id())));
 
-        add(new H2("Log Semua Pengguna"), filter, grid);
+        add(new H1("Log Semua Pengguna"), filter, grid);
         setSizeFull();
+        Ui.markMain(this);
     }
 }

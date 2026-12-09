@@ -5,7 +5,7 @@ import org.delcom.jeckspringbootulos.usecase.AuthUseCase;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -21,6 +21,7 @@ public class RegisterView extends VerticalLayout {
 
     public RegisterView(AuthUseCase auth) {
         setSizeFull();
+        Ui.markMain(this);
         addClassName("login-page");
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
@@ -47,7 +48,7 @@ public class RegisterView extends VerticalLayout {
         Image logo = new Image("/images/logo-gorga.svg", "Logo UlosLoka");
         logo.addClassName("logo-login");
 
-        VerticalLayout card = new VerticalLayout(logo, new H2("Daftar Akun"), username, fullName, password,
+        VerticalLayout card = new VerticalLayout(logo, new H1("Daftar Akun"), username, fullName, password,
                 submit, new RouterLink("Sudah punya akun? Masuk", LoginView.class));
         card.setWidth("360px");
         card.addClassName("login-card");

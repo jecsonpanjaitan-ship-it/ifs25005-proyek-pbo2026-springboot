@@ -7,7 +7,7 @@ import org.delcom.jeckspringbootulos.framework.auth.AuthSession;
 import org.delcom.jeckspringbootulos.usecase.AuthUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
@@ -46,7 +46,8 @@ public class ProfileView extends VerticalLayout {
         save.setId("profile-save");
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        add(new H2("Profil"));
+        Ui.markMain(this);
+        add(new H1("Profil"));
         if (user.photoPath() != null) {
             Image avatar = new Image(user.photoPath(), "Foto profil");
             avatar.setWidth("96px");

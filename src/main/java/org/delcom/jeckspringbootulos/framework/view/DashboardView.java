@@ -18,7 +18,8 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
@@ -100,8 +101,9 @@ public class DashboardView extends VerticalLayout {
         configureUlosGrid(storage, admin);
         configureLogGrid();
 
-        add(cards, toolbar, grid, new H3("Log Saya"), logGrid);
+        add(new H1("Koleksi Ulos"), cards, toolbar, grid, new H2("Log Saya"), logGrid);
         setSizeFull();
+        Ui.markMain(this);
         refresh();
     }
 

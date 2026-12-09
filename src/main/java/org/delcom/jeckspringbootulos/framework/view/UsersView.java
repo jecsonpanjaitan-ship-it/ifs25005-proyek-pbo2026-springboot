@@ -4,7 +4,7 @@ import org.delcom.jeckspringbootulos.domain.entity.User;
 import org.delcom.jeckspringbootulos.framework.auth.AdminOnly;
 import org.delcom.jeckspringbootulos.usecase.AuthUseCase;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -20,7 +20,8 @@ public class UsersView extends VerticalLayout {
         grid.addColumn(User::fullName).setHeader("Nama lengkap").setAutoWidth(true);
         grid.addColumn(u -> u.role().name()).setHeader("Role");
         grid.setItems(auth.listUsers());
-        add(new H2("Daftar Pengguna"), grid);
+        add(new H1("Daftar Pengguna"), grid);
         setSizeFull();
+        Ui.markMain(this);
     }
 }

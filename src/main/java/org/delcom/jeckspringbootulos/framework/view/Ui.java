@@ -1,5 +1,6 @@
 package org.delcom.jeckspringbootulos.framework.view;
 
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.html.Input;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -24,6 +25,11 @@ final class Ui {
     static void error(String message) {
         Notification n = Notification.show(message, 4000, Notification.Position.TOP_CENTER);
         n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+    }
+
+    /** Menandai komponen sebagai landmark utama halaman (role="main") untuk aksesibilitas. */
+    static void markMain(HasElement component) {
+        component.getElement().setAttribute("role", "main");
     }
 
     /** Memasang <input slot="input"> native agar mudah dipilih lewat ID di test. */
