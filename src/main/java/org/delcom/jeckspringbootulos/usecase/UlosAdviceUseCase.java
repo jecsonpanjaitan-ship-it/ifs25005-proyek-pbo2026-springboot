@@ -54,16 +54,21 @@ public class UlosAdviceUseCase {
         LocalDate date = request.eventDate() == null ? LocalDate.now(clock) : request.eventDate();
         List<UlosLog> created = new ArrayList<>();
         for (UlosSuggestion s : suggestions) {
-            if (s.ownedUlosName() == null) {
-                continue;
+            Ulos owned = findUsable(byName, s);
+            if (owned != null) {
+                created.add(logUseCase.recordLog(userId, owned.id(), LogType.RENCANA, request.event(),
+                        date, s.purpose() + ": " + s.reason(), null));
             }
-            Ulos owned = byName.get(s.ownedUlosName().strip().toLowerCase(Locale.ROOT));
-            if (owned == null || owned.condition() == UlosCondition.RUSAK) {
-                continue;
-            }
-            created.add(logUseCase.record(userId, owned.id(), LogType.RENCANA, request.event(),
-                    date, s.purpose() + ": " + s.reason(), null));
         }
         return created;
+    }
+
+    /** Ulos milik koleksi yang cocok dengan saran dan tidak RUSAK; null bila tidak ada. */
+    private static Ulos findUsable(Map<String, Ulos> byName, UlosSuggestion suggestion) {
+        if (suggestion.ownedUlosName() == null) {
+            return null;
+        }
+        Ulos owned = byName.get(suggestion.ownedUlosName().strip().toLowerCase(Locale.ROOT));
+        return owned == null || owned.condition() == UlosCondition.RUSAK ? null : owned;
     }
 }

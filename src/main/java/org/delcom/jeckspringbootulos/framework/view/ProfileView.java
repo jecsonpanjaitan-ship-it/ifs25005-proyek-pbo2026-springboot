@@ -21,24 +21,20 @@ import com.vaadin.flow.server.streams.UploadHandler;
 @PageTitle("Profil | UlosLoka")
 public class ProfileView extends VerticalLayout {
 
-    private volatile String uploadName;
-    private volatile byte[] uploadBytes;
+    private final UploadBuffer buffer = new UploadBuffer();
 
     public ProfileView(AuthUseCase auth, IFileStorage storage) {
         User user = AuthSession.require();
         TextField fullName = new TextField("Nama lengkap");
         fullName.setValue(user.fullName());
         PasswordField password = new PasswordField("Password baru (kosongkan bila tidak diganti)");
-        Upload photo = new Upload(UploadHandler.inMemory((metadata, data) -> {
-            uploadName = metadata.fileName();
-            uploadBytes = data;
-        }));
+        Upload photo = new Upload(UploadHandler.inMemory((metadata, data) -> buffer.accept(metadata.fileName(), data)));
         photo.setAcceptedFileTypes("image/png", "image/jpeg", "image/gif", "image/webp");
         photo.setMaxFiles(1);
 
         Button save = new Button("Simpan", e -> {
             try {
-                String photoPath = uploadBytes == null ? null : storage.store(uploadName, uploadBytes);
+                String photoPath = buffer.storeIn(storage);
                 User updated = auth.updateProfile(user.id(), fullName.getValue(), password.getValue(), photoPath);
                 AuthSession.login(updated);
                 password.clear();

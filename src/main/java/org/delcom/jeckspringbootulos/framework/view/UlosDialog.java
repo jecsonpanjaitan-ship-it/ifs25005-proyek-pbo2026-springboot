@@ -20,8 +20,7 @@ import com.vaadin.flow.server.streams.UploadHandler;
 /** Dialog tambah/ubah ulos. */
 public class UlosDialog extends Dialog {
 
-    private volatile String uploadName;
-    private volatile byte[] uploadBytes;
+    private final UploadBuffer buffer = new UploadBuffer();
 
     public UlosDialog(Ulos existing, UlosUseCase useCase, IFileStorage storage, Runnable onSaved) {
         setHeaderTitle(existing == null ? "Tambah Ulos" : "Ubah Ulos");
@@ -44,10 +43,7 @@ public class UlosDialog extends Dialog {
         condition.setValue(UlosCondition.BAIK);
         IntegerField year = new IntegerField("Tahun perolehan");
 
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> {
-            uploadName = metadata.fileName();
-            uploadBytes = data;
-        }));
+        Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> buffer.accept(metadata.fileName(), data)));
         upload.setAcceptedFileTypes("image/png", "image/jpeg", "image/gif", "image/webp");
         upload.setMaxFiles(1);
         upload.setDropLabel(new com.vaadin.flow.component.html.Span("Unggah gambar ulos"));
@@ -70,8 +66,8 @@ public class UlosDialog extends Dialog {
         Button save = new Button("Simpan", e -> {
             try {
                 String image = existing == null ? null : existing.imagePath();
-                if (uploadBytes != null) {
-                    image = storage.store(uploadName, uploadBytes);
+                if (!buffer.isEmpty()) {
+                    image = buffer.storeIn(storage);
                 }
                 useCase.save(new UlosInput(existing == null ? null : existing.id(), name.getValue(),
                         type.getValue(), use.getValue(), origin.getValue(), color.getValue(),

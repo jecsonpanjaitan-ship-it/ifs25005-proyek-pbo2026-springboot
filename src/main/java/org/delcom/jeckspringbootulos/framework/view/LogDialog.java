@@ -21,8 +21,7 @@ import java.util.List;
 /** Dialog catat log RENCANA / PAKAI / RAWAT. */
 public class LogDialog extends Dialog {
 
-    private volatile String uploadName;
-    private volatile byte[] uploadBytes;
+    private final UploadBuffer buffer = new UploadBuffer();
 
     public LogDialog(List<Ulos> collection, int userId, UlosLogUseCase useCase,
                      IFileStorage storage, Runnable onSaved) {
@@ -41,10 +40,7 @@ public class LogDialog extends Dialog {
         date.setValue(LocalDate.now());
         TextField event = new TextField("Nama acara");
         TextArea note = new TextArea("Catatan");
-        Upload proof = new Upload(UploadHandler.inMemory((metadata, data) -> {
-            uploadName = metadata.fileName();
-            uploadBytes = data;
-        }));
+        Upload proof = new Upload(UploadHandler.inMemory((metadata, data) -> buffer.accept(metadata.fileName(), data)));
         proof.setAcceptedFileTypes("image/png", "image/jpeg", "image/gif", "image/webp");
         proof.setMaxFiles(1);
         proof.setDropLabel(new com.vaadin.flow.component.html.Span("Unggah bukti (opsional)"));
@@ -59,8 +55,8 @@ public class LogDialog extends Dialog {
                     Ui.error("Ulos wajib dipilih");
                     return;
                 }
-                String proofPath = uploadBytes == null ? null : storage.store(uploadName, uploadBytes);
-                useCase.record(userId, ulos.getValue().id(), type.getValue(), event.getValue(),
+                String proofPath = buffer.storeIn(storage);
+                useCase.recordLog(userId, ulos.getValue().id(), type.getValue(), event.getValue(),
                         date.getValue(), note.getValue(), proofPath);
                 Ui.success("Log disimpan");
                 close();

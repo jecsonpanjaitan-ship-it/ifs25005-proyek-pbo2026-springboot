@@ -30,7 +30,8 @@ class SeedDataTest {
     }
 
     private SeedData seed(String username, String password) {
-        return new SeedData(auth, users, ulos, logs, Fixtures.clock(), username, password, "Admin");
+        return new SeedData(auth, users, ulos, logs, Fixtures.clock(),
+                new SeedData.RootAccount(username, password, "Admin"));
     }
 
     @Test

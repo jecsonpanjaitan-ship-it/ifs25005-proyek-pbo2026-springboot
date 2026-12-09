@@ -28,18 +28,21 @@ public final class DotEnv {
 
     static void apply(List<String> lines) {
         for (String raw : lines) {
-            String line = raw.trim();
-            if (line.isEmpty() || line.startsWith("#")) {
-                continue;
-            }
-            int separator = line.indexOf('=');
-            if (separator <= 0) {
-                continue;
-            }
-            String key = line.substring(0, separator).trim();
-            String value = stripQuotes(line.substring(separator + 1).trim());
-            System.setProperty(key, value);
+            applyLine(raw.trim());
         }
+    }
+
+    private static void applyLine(String line) {
+        if (line.isEmpty() || line.startsWith("#")) {
+            return;
+        }
+        int separator = line.indexOf('=');
+        if (separator <= 0) {
+            return;
+        }
+        String key = line.substring(0, separator).trim();
+        String value = stripQuotes(line.substring(separator + 1).trim());
+        System.setProperty(key, value);
     }
 
     static String stripQuotes(String value) {

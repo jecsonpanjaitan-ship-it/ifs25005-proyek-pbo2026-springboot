@@ -25,8 +25,8 @@ public class UlosLogUseCase {
         this.clock = clock;
     }
 
-    public UlosLog record(int userId, int ulosId, LogType type, String eventName,
-                          LocalDate date, String note, String proofPath) {
+    public UlosLog recordLog(int userId, int ulosId, LogType type, String eventName,
+                             LocalDate date, String note, String proofPath) {
         Ulos ulos = ulosRepository.findById(ulosId)
                 .orElseThrow(() -> new EntityNotFoundException("Ulos", ulosId));
         if (type == null) {

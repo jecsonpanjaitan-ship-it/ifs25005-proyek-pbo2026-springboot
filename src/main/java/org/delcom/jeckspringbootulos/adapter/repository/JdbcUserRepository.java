@@ -15,6 +15,19 @@ import org.delcom.jeckspringbootulos.domain.repository.IUserRepository;
 
 public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
 
+    private static final String SELECT = "SELECT id, username, password_hash, full_name, role, photo_path FROM users";
+
+    private static final String INSERT_SQL = """
+            INSERT INTO users (username, password_hash, full_name, role, photo_path)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+    private static final String UPDATE_SQL = """
+            UPDATE users
+            SET username = ?, password_hash = ?, full_name = ?, role = ?, photo_path = ?
+            WHERE id = ?
+            """;
+
     public JdbcUserRepository(DataSource dataSource) {
         super(dataSource);
     }
@@ -29,11 +42,7 @@ public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
 
     private User insert(User entity) {
         return withConnection(connection -> {
-            String sql = """
-                    INSERT INTO users (username, password_hash, full_name, role, photo_path)
-                    VALUES (?, ?, ?, ?, ?)
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
                 bindUser(statement, entity);
                 statement.executeUpdate();
                 return entity.withId(generatedId(statement));
@@ -43,12 +52,7 @@ public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
 
     private User update(User entity) {
         return withConnection(connection -> {
-            String sql = """
-                    UPDATE users
-                    SET username = ?, password_hash = ?, full_name = ?, role = ?, photo_path = ?
-                    WHERE id = ?
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            try (PreparedStatement statement = connection.prepareStatement(UPDATE_SQL)) {
                 bindUser(statement, entity);
                 statement.setInt(6, entity.id());
                 int updated = statement.executeUpdate();
@@ -63,7 +67,7 @@ public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
     @Override
     public Optional<User> findById(Integer id) {
         return withConnection(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM users WHERE id = ?")) {
+            try (PreparedStatement statement = connection.prepareStatement(SELECT + " WHERE id = ?")) {
                 statement.setInt(1, id);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? Optional.of(mapUser(resultSet)) : Optional.empty();
@@ -75,7 +79,7 @@ public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
     @Override
     public Optional<User> findByUsername(String username) {
         return withConnection(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM users WHERE username = ?")) {
+            try (PreparedStatement statement = connection.prepareStatement(SELECT + " WHERE username = ?")) {
                 statement.setString(1, username);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? Optional.of(mapUser(resultSet)) : Optional.empty();
@@ -87,7 +91,7 @@ public class JdbcUserRepository extends JdbcSupport implements IUserRepository {
     @Override
     public List<User> findAll() {
         return withConnection(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM users ORDER BY id DESC");
+            try (PreparedStatement statement = connection.prepareStatement(SELECT + " ORDER BY id DESC");
                  ResultSet resultSet = statement.executeQuery()) {
                 List<User> users = new ArrayList<>();
                 while (resultSet.next()) {

@@ -112,7 +112,8 @@ public class AppConfig {
                              @Value("${app.root.username}") String rootUsername,
                              @Value("${app.root.password}") String rootPassword,
                              @Value("${app.root.full-name}") String rootFullName) {
-        return new SeedData(auth, users, ulos, logs, clock, rootUsername, rootPassword, rootFullName);
+        return new SeedData(auth, users, ulos, logs, clock,
+                new SeedData.RootAccount(rootUsername, rootPassword, rootFullName));
     }
 
     /** Dijalankan setelah skema dibuat (SchemaInitializer sudah menjalankan initialize()). */

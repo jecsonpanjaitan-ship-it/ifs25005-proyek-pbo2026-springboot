@@ -17,6 +17,22 @@ import org.delcom.jeckspringbootulos.domain.repository.IUlosLogRepository;
 
 public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogRepository {
 
+    private static final String COLUMNS =
+            "id, ulos_id, user_id, log_type, event_name, log_date, note, proof_path, created_at";
+    private static final String SELECT = "SELECT " + COLUMNS + " FROM ulos_logs";
+    private static final String ORDER = " ORDER BY created_at DESC, id DESC";
+
+    private static final String INSERT_SQL = """
+            INSERT INTO ulos_logs (ulos_id, user_id, log_type, event_name, log_date, note, proof_path, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private static final String UPDATE_SQL = """
+            UPDATE ulos_logs
+            SET ulos_id = ?, user_id = ?, log_type = ?, event_name = ?, log_date = ?, note = ?, proof_path = ?, created_at = ?
+            WHERE id = ?
+            """;
+
     public JdbcUlosLogRepository(DataSource dataSource) {
         super(dataSource);
     }
@@ -31,11 +47,7 @@ public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogReposi
 
     private UlosLog insert(UlosLog entity) {
         return withConnection(connection -> {
-            String sql = """
-                    INSERT INTO ulos_logs (ulos_id, user_id, log_type, event_name, log_date, note, proof_path, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
                 bindLog(statement, entity);
                 statement.executeUpdate();
                 return entity.withId(generatedId(statement));
@@ -45,12 +57,7 @@ public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogReposi
 
     private UlosLog update(UlosLog entity) {
         return withConnection(connection -> {
-            String sql = """
-                    UPDATE ulos_logs
-                    SET ulos_id = ?, user_id = ?, log_type = ?, event_name = ?, log_date = ?, note = ?, proof_path = ?, created_at = ?
-                    WHERE id = ?
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            try (PreparedStatement statement = connection.prepareStatement(UPDATE_SQL)) {
                 bindLog(statement, entity);
                 statement.setInt(9, entity.id());
                 int updated = statement.executeUpdate();
@@ -65,7 +72,7 @@ public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogReposi
     @Override
     public Optional<UlosLog> findById(Integer id) {
         return withConnection(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM ulos_logs WHERE id = ?")) {
+            try (PreparedStatement statement = connection.prepareStatement(SELECT + " WHERE id = ?")) {
                 statement.setInt(1, id);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? Optional.of(mapLog(resultSet)) : Optional.empty();
@@ -76,14 +83,14 @@ public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogReposi
 
     @Override
     public List<UlosLog> findAll() {
-        return query("SELECT * FROM ulos_logs ORDER BY created_at DESC, id DESC");
+        return query(SELECT + ORDER);
     }
 
     @Override
     public List<UlosLog> findByUlosId(Integer ulosId) {
         return withConnection(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT * FROM ulos_logs WHERE ulos_id = ? ORDER BY created_at DESC, id DESC")) {
+                    SELECT + " WHERE ulos_id = ?" + ORDER)) {
                 statement.setInt(1, ulosId);
                 return readLogs(statement);
             }
@@ -94,7 +101,7 @@ public class JdbcUlosLogRepository extends JdbcSupport implements IUlosLogReposi
     public List<UlosLog> findByUserId(Integer userId) {
         return withConnection(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT * FROM ulos_logs WHERE user_id = ? ORDER BY created_at DESC, id DESC")) {
+                    SELECT + " WHERE user_id = ?" + ORDER)) {
                 statement.setInt(1, userId);
                 return readLogs(statement);
             }

@@ -17,6 +17,23 @@ import org.delcom.jeckspringbootulos.domain.repository.IUlosRepository;
 
 public class JdbcUlosRepository extends JdbcSupport implements IUlosRepository {
 
+    private static final String SELECT =
+            "SELECT id, name, \"type\", ceremonial_use, origin, dominant_color, quantity, "
+                    + "ulos_condition, acquired_year, image_path, updated_at FROM ulos";
+
+    private static final String INSERT_SQL = """
+            INSERT INTO ulos (name, "type", ceremonial_use, origin, dominant_color,
+              quantity, ulos_condition, acquired_year, image_path, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private static final String UPDATE_SQL = """
+            UPDATE ulos
+            SET name = ?, "type" = ?, ceremonial_use = ?, origin = ?, dominant_color = ?,
+                quantity = ?, ulos_condition = ?, acquired_year = ?, image_path = ?, updated_at = ?
+            WHERE id = ?
+            """;
+
     public JdbcUlosRepository(DataSource dataSource) {
         super(dataSource);
     }
@@ -31,12 +48,7 @@ public class JdbcUlosRepository extends JdbcSupport implements IUlosRepository {
 
     private Ulos insert(Ulos entity) {
         return withConnection(connection -> {
-            String sql = """
-                    INSERT INTO ulos (name, "type", ceremonial_use, origin, dominant_color,
-                      quantity, ulos_condition, acquired_year, image_path, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
                 bindUlos(statement, entity);
                 statement.executeUpdate();
                 return entity.withId(generatedId(statement));
@@ -46,13 +58,7 @@ public class JdbcUlosRepository extends JdbcSupport implements IUlosRepository {
 
     private Ulos update(Ulos entity) {
         return withConnection(connection -> {
-            String sql = """
-                    UPDATE ulos
-                    SET name = ?, "type" = ?, ceremonial_use = ?, origin = ?, dominant_color = ?,
-                        quantity = ?, ulos_condition = ?, acquired_year = ?, image_path = ?, updated_at = ?
-                    WHERE id = ?
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            try (PreparedStatement statement = connection.prepareStatement(UPDATE_SQL)) {
                 bindUlos(statement, entity);
                 statement.setInt(11, entity.id());
                 int updated = statement.executeUpdate();
@@ -67,7 +73,7 @@ public class JdbcUlosRepository extends JdbcSupport implements IUlosRepository {
     @Override
     public Optional<Ulos> findById(Integer id) {
         return withConnection(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM ulos WHERE id = ?")) {
+            try (PreparedStatement statement = connection.prepareStatement(SELECT + " WHERE id = ?")) {
                 statement.setInt(1, id);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? Optional.of(mapUlos(resultSet)) : Optional.empty();
@@ -84,7 +90,7 @@ public class JdbcUlosRepository extends JdbcSupport implements IUlosRepository {
     @Override
     public List<Ulos> search(String nameQuery, String type, UlosCondition condition) {
         return withConnection(connection -> {
-            StringBuilder sql = new StringBuilder("SELECT * FROM ulos WHERE 1=1");
+            StringBuilder sql = new StringBuilder(SELECT + " WHERE 1=1");
             List<Object> params = new ArrayList<>();
             if (nameQuery != null && !nameQuery.isBlank()) {
                 sql.append(" AND LOWER(name) LIKE ?");

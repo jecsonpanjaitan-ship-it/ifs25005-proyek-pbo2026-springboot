@@ -36,6 +36,12 @@ import java.util.stream.Collectors;
 @PageTitle("Koleksi | UlosLoka")
 public class DashboardView extends VerticalLayout {
 
+    private static final String DELETE_LABEL = "Hapus";
+
+    /** Baris tabel log beserta nama ulos-nya. */
+    private record LogRow(UlosLog log, String ulosName) {
+    }
+
     private final UlosUseCase ulosUseCase;
     private final UlosLogUseCase logUseCase;
     private final SummaryPresenter presenter;
@@ -47,8 +53,7 @@ public class DashboardView extends VerticalLayout {
     private final Select<UlosCondition> conditionFilter = new Select<>();
     private final Select<UlosSort> sort = new Select<>();
     private final Grid<Ulos> grid = new Grid<>();
-    private final Grid<UlosLog> logGrid = new Grid<>();
-    private Map<Integer, String> ulosNames = Map.of();
+    private final Grid<LogRow> logGrid = new Grid<>();
 
     public DashboardView(UlosUseCase ulosUseCase, UlosLogUseCase logUseCase, UlosAdviceUseCase adviceUseCase,
                          IFileStorage storage, SummaryPresenter presenter) {
@@ -111,7 +116,7 @@ public class DashboardView extends VerticalLayout {
         if (admin) {
             grid.addComponentColumn(u -> {
                 Button edit = new Button("Ubah", e -> new UlosDialog(u, ulosUseCase, storage, this::refresh).open());
-                Button delete = new Button("Hapus", e -> confirmDelete("Hapus " + u.name() + " beserta lognya?",
+                Button delete = new Button(DELETE_LABEL, e -> confirmDelete(DELETE_LABEL + " " + u.name() + " beserta lognya?",
                         () -> ulosUseCase.delete(u.id())));
                 delete.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
                 return new HorizontalLayout(edit, delete);
@@ -121,13 +126,13 @@ public class DashboardView extends VerticalLayout {
     }
 
     private void configureLogGrid() {
-        logGrid.addColumn(l -> l.logDate().format(Ui.DATE)).setHeader("Tanggal");
-        logGrid.addColumn(l -> ulosNames.getOrDefault(l.ulosId(), "-")).setHeader("Ulos").setAutoWidth(true);
-        logGrid.addColumn(l -> l.logType().name()).setHeader("Jenis");
-        logGrid.addColumn(l -> l.eventName() == null ? "-" : l.eventName()).setHeader("Acara").setAutoWidth(true);
-        logGrid.addColumn(l -> l.note() == null ? "" : l.note()).setHeader("Catatan").setAutoWidth(true);
-        logGrid.addComponentColumn(l -> {
-            Button delete = new Button("Hapus", e -> confirmDelete("Hapus log ini?", () -> logUseCase.delete(l.id())));
+        logGrid.addColumn(r -> r.log().logDate().format(Ui.DATE)).setHeader("Tanggal");
+        logGrid.addColumn(LogRow::ulosName).setHeader("Ulos").setAutoWidth(true);
+        logGrid.addColumn(r -> r.log().logType().name()).setHeader("Jenis");
+        logGrid.addColumn(r -> r.log().eventName() == null ? "-" : r.log().eventName()).setHeader("Acara").setAutoWidth(true);
+        logGrid.addColumn(r -> r.log().note() == null ? "" : r.log().note()).setHeader("Catatan").setAutoWidth(true);
+        logGrid.addComponentColumn(r -> {
+            Button delete = new Button(DELETE_LABEL, e -> confirmDelete("Hapus log ini?", () -> logUseCase.delete(r.log().id())));
             delete.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
             return delete;
         }).setHeader("Aksi");
@@ -151,7 +156,7 @@ public class DashboardView extends VerticalLayout {
         dialog.setHeader("Konfirmasi hapus");
         dialog.setText(text);
         dialog.setCancelable(true);
-        dialog.setConfirmText("Hapus");
+        dialog.setConfirmText(DELETE_LABEL);
         dialog.addConfirmListener(e -> {
             try {
                 action.run();
@@ -165,12 +170,14 @@ public class DashboardView extends VerticalLayout {
 
     private void refresh() {
         cards.removeAll();
-        ulosNames = ulosUseCase.list(null, null, null, UlosSort.NAME).stream()
+        Map<Integer, String> ulosNames = ulosUseCase.list(null, null, null, UlosSort.NAME).stream()
                 .collect(Collectors.toMap(Ulos::id, Ulos::name));
         presenter.cards(ulosUseCase.summary()).forEach(c -> cards.add(card(c)));
         grid.setItems(ulosUseCase.list(search.getValue(), typeFilter.getValue(),
                 conditionFilter.getValue(), sort.getValue()));
-        logGrid.setItems(logUseCase.listForUser(user.id()));
+        logGrid.setItems(logUseCase.listForUser(user.id()).stream()
+                .map(l -> new LogRow(l, ulosNames.getOrDefault(l.ulosId(), "-")))
+                .toList());
     }
 
     private Div card(SummaryPresenter.Card c) {
