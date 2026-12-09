@@ -1,4 +1,4 @@
-﻿package org.delcom.jeckspringbootulos.usecase;
+package org.delcom.jeckspringbootulos.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
