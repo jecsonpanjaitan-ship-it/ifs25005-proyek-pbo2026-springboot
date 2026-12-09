@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import java.io.IOException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -21,12 +22,44 @@ public class StaticCacheFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        if (path.startsWith("/VAADIN/build/")) {
-            response.setHeader(CACHE_CONTROL, HASHED_ASSETS);
-        } else if (path.startsWith("/images/") || path.startsWith("/lumo/")
-                || path.equals("/styles.css")) {
-            response.setHeader(CACHE_CONTROL, OTHER_ASSETS);
+        String policy = policyFor(path);
+        if (policy == null) {
+            chain.doFilter(request, response);
+            return;
         }
-        chain.doFilter(request, response);
+        response.setHeader(CACHE_CONTROL, policy);
+        chain.doFilter(request, new FixedCacheResponse(response));
+    }
+
+    private static String policyFor(String path) {
+        if (path.startsWith("/VAADIN/build/")) {
+            return HASHED_ASSETS;
+        }
+        if (path.startsWith("/images/") || path.startsWith("/lumo/") || path.equals("/styles.css")) {
+            return OTHER_ASSETS;
+        }
+        return null;
+    }
+
+    /** Mengabaikan upaya komponen lain menimpa Cache-Control yang sudah kita tetapkan. */
+    private static final class FixedCacheResponse extends HttpServletResponseWrapper {
+
+        FixedCacheResponse(HttpServletResponse response) {
+            super(response);
+        }
+
+        @Override
+        public void setHeader(String name, String value) {
+            if (!CACHE_CONTROL.equalsIgnoreCase(name)) {
+                super.setHeader(name, value);
+            }
+        }
+
+        @Override
+        public void addHeader(String name, String value) {
+            if (!CACHE_CONTROL.equalsIgnoreCase(name)) {
+                super.addHeader(name, value);
+            }
+        }
     }
 }
